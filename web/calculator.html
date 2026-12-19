@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Acoustic Ray-Bounce &amp; Pillar Calculator · Ancient Acoustics</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="mast"><div class="in"></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Interactive Wave Physics &amp; Climatology Simulator</div>
+      <h1>Test dome absorption, ambient temperature &amp; focus gain</h1>
+      <p class="lede">Switch between monuments to inspect dome whispering-gallery chord bounces, granite colonnette pitch tuning, or outdoor clap-relay attenuation across Indian seasonal temperatures.</p>
+    </section>
+
+    <div class="controls">
+      <label class="ctl">Monument
+        <select id="sel-mon"></select>
+      </label>
+      <label class="ctl">Air temperature (°C): <b id="lbl-t"></b>
+        <input id="rng-t" type="range" min="5" max="48" step="1" value="27">
+      </label>
+      <label class="ctl">Relative humidity (%): <b id="lbl-rh"></b>
+        <input id="rng-rh" type="range" min="10" max="95" step="5" value="50">
+      </label>
+      <label class="ctl">Scale / span multiplier: <b id="lbl-sc"></b>
+        <input id="rng-sc" type="range" min="0.5" max="1.6" step="0.05" value="1.0">
+      </label>
+      <label class="ctl">Surface α (domes) / Focus dB (relay): <b id="lbl-a"></b>
+        <input id="rng-a" type="range" min="0" max="30" step="1" value="18">
+      </label>
+    </div>
+
+    <div class="kpis" id="calc-kpis"></div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2 id="viz-title">Geometric acoustic diagram</h2>
+        <span class="note">Updates live with temperature, humidity &amp; geometry</span>
+      </div>
+      <div id="chart-geom"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>Energy decay / attenuation profile</h2>
+        <span class="note">SPL relative to 0 dB initial impulse vs. time or distance</span>
+      </div>
+      <div id="chart-decay"></div>
+    </div>
+
+    <div class="callout" id="mon-note"></div>
+  </main>
+  <footer><div class="in"></div></footer>
+  <script type="module">
+    import { COL, fmt, renderChrome, svg, text, scale, clear } from './js/kit.js';
+    import { evaluateMonument } from './js/model.js';
+
+    renderChrome({
+      brandMain: 'Ancient Acoustics',
+      brandSub: 'RetroEngineering',
+      repo: 'https://github.com/sanh2o/ancient-acoustics-physics-india',
+      tabs: [['home', 'index.html', 'Monuments'], ['calc', 'calculator.html', 'Calculator'], ['meth', 'methods.html', 'Methods & sources']],
+      active: 'calc',
+      footerHtml: '<span>Data: IMD 2015–2024 climatology + classical acoustics</span><span><a href="methods.html">Methods &amp; sources</a></span>',
+    });
+
+    const data = await (await fetch('./data/monuments.json')).json();
+    const selMon = document.getElementById('sel-mon');
+    data.monuments.forEach((m) => {
+      const o = document.createElement('option');
+      o.value = m.id;
+      o.textContent = `${m.name} (${m.archetype})`;
+      selMon.appendChild(o);
+    });
+    const rT = document.getElementById('rng-t');
+    const rRh = document.getElementById('rng-rh');
+    const rSc = document.getElementById('rng-sc');
+    const rA = document.getElementById('rng-a');
+
+    const qs = new URLSearchParams(location.search);
+    if (qs.get('m') && data.monuments.some((m) => m.id === qs.get('m'))) selMon.value = qs.get('m');
+
+    function render() {
+      const m = data.monuments.find((x) => x.id === selMon.value) || data.monuments[0];
+      const tempC = +rT.value;
+      const rhPct = +rRh.value;
+      const spanScale = +rSc.value;
+      const rawA = +rA.value;
+      // Map slider cleanly: for domes α = 0.02 + rawA*0.01 (0.02..0.32); for relay focusGainDb = rawA (0..30 dB)
+      const alpha = Math.max(0.015, 0.02 + rawA * 0.01);
+      const focusGainDb = rawA;
+
+      document.getElementById('lbl-t').textContent = `${tempC}°C`;
+      document.getElementById('lbl-rh').textContent = `${rhPct}%`;
+      document.getElementById('lbl-sc').textContent = `${spanScale.toFixed(2)}×`;
+      document.getElementById('lbl-a').textContent = m.archetype === 'dome' ? `α = ${alpha.toFixed(2)}` : `${focusGainDb} dB`;
+      history.replaceState(null, '', `?${new URLSearchParams({ m: m.id, t: tempC, sc: spanScale.toFixed(2) }).toString()}`);
+
+      const e = evaluateMonument(m, { tempC, rhPct, spanScale, alpha, focusGainDb });
+      document.getElementById('calc-kpis').innerHTML = `
+        <div class="kpi"><span class="k">${e.headlineLabel}</span><b>${e.headlineVal}</b><span class="s">${m.archetype} model</span></div>
+        <div class="kpi"><span class="k">Speed of sound c(T)</span><b>${fmt.n(e.c, 1)} m/s</b><span class="s">Air loss: ${fmt.n(e.airDbM * 100, 2)} dB/100m</span></div>
+        <div class="kpi"><span class="k">Max audible / span</span><b>${fmt.n(e.maxAudibleM, 0)} m</b><span class="s">IMD mean: ${fmt.n(m.imd_temp_c, 1)}°C</span></div>
+        <div class="kpi"><span class="k">Transit / period</span><b>${m.archetype === 'pillar' ? `${fmt.n(e.metricSec * 1000, 2)} ms` : `${fmt.n(e.metricSec, 2)} s`}</b><span class="s">${m.place}</span></div>
+      `;
+
+      // Geometry SVG
+      const gh = clear(document.getElementById('chart-geom'));
+      const gs = svg('svg', { viewBox: '0 0 680 230', class: 'chart' }, gh);
+      if (m.archetype === 'dome') {
+        document.getElementById('viz-title').textContent = 'Whispering-gallery chord reflections (plan view)';
+        const cx = 340, cy = 115, rad = 92;
+        svg('circle', { cx, cy, r: rad, fill: COL.ochreS, stroke: COL.ochre, 'stroke-width': 3 }, gs);
+        const hops = Math.min(14, Math.max(5, e.distinctEchoes));
+        const pts = [];
+        for (let i = 0; i <= hops; i++) {
+          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / hops;
+          pts.push(`${cx + rad * Math.cos(ang)},${cy + rad * Math.sin(ang)}`);
+        }
+        svg('polyline', { fill: 'none', stroke: COL.terra, 'stroke-width': 1.8, points: pts.join(' ') }, gs);
+        text(gs, cx, cy + 4, `Ø ${fmt.n(m.span_m * spanScale, 1)} m · ${e.distinctEchoes} echoes`, { 'text-anchor': 'middle', 'font-weight': 600, fill: COL.ink });
+      } else if (m.archetype === 'pillar') {
+        document.getElementById('viz-title').textContent = 'Euler-Bernoulli granite pillar first bending mode';
+        const px0 = 180, py0 = 195, px1 = 500, py1 = 55;
+        svg('line', { x1: px0, y1: 125, x2: px1, y2: 125, stroke: COL.line2, 'stroke-dasharray': '4 4' }, gs);
+        svg('path', { d: `M ${px0} 125 Q ${(px0 + px1) / 2} 35 ${px1} 125`, fill: 'none', stroke: COL.teal, 'stroke-width': 4 }, gs);
+        svg('path', { d: `M ${px0} 125 Q ${(px0 + px1) / 2} 215 ${px1} 125`, fill: 'none', stroke: COL.terra, 'stroke-width': 2.2, 'stroke-dasharray': '6 4' }, gs);
+        svg('rect', { x: px0 - 12, y: 100, width: 12, height: 50, fill: COL.slate }, gs);
+        svg('rect', { x: px1, y: 100, width: 12, height: 50, fill: COL.slate }, gs);
+        text(gs, 340, 26, `L = ${fmt.n(e.lengthM, 2)} m · Ø ${Math.round(e.diamM * 1000)} mm → ${Math.round(e.hzArch)} Hz (${e.pitch.note} / ${e.pitch.swara})`, { 'text-anchor': 'middle', 'font-weight': 600, fill: COL.ink });
+      } else {
+        document.getElementById('viz-title').textContent = 'Outdoor parabolic clap relay (acoustic ray path)';
+        svg('path', { d: 'M 90 190 Q 120 120 90 60', fill: 'none', stroke: COL.ochre, 'stroke-width': 5 }, gs);
+        svg('line', { x1: 105, y1: 125, x2: 590, y2: 65, stroke: COL.teal, 'stroke-width': 2.5, 'stroke-dasharray': '6 4' }, gs);
+        svg('circle', { cx: 105, cy: 125, r: 8, fill: COL.terra }, gs);
+        svg('circle', { cx: 590, cy: 65, r: 9, fill: e.snrDb > 0 ? COL.sage : COL.terra }, gs);
+        text(gs, 350, 145, `Distance: ${fmt.n(e.distM, 0)} m · Focus: +${focusGainDb} dB · Air loss: −${fmt.n(e.airLossDb, 1)} dB`, { 'text-anchor': 'middle', 'font-weight': 600 });
+        text(gs, 590, 45, e.snrDb > 0 ? 'Audible' : 'Masked', { 'text-anchor': 'middle', fill: e.snrDb > 0 ? COL.sage : COL.terra, 'font-weight': 700 });
+      }
+
+      // Decay curve SVG
+      const dh = clear(document.getElementById('chart-decay'));
+      const W = 680, H = 200, L = 54, R = 20, T = 16, B = 32;
+      const ds = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart' }, dh);
+      const sx = scale(0, 1, L, W - R);
+      const sy = scale(-70, 0, H - B, T);
+      [-60, -40, -20, 0].forEach((v) => {
+        svg('line', { x1: L, x2: W - R, y1: sy(v), y2: sy(v), stroke: v === -60 ? COL.terra : COL.line, 'stroke-dasharray': v === -60 ? '4 4' : null }, ds);
+        text(ds, L - 8, sy(v) + 4, `${v} dB`, { 'text-anchor': 'end', class: 'lbl' });
+      });
+      const pts = [];
+      for (let i = 0; i <= 40; i++) {
+        const f = i / 40;
+        let db = 0;
+        if (m.archetype === 'dome') db = -60 * (f * 20 / Math.max(0.5, e.rtEyr));
+        else if (m.archetype === 'pillar') db = -60 * f * 0.9;
+        else db = -20 * Math.log10(Math.max(1, f * e.distM)) - e.airDbM * f * e.distM + focusGainDb;
+        pts.push(`${sx(f)},${sy(Math.max(-70, Math.min(0, db)))}`);
+      }
+      svg('polyline', { fill: 'none', stroke: COL.indigo, 'stroke-width': 2.4, points: pts.join(' ') }, ds);
+      text(ds, W / 2, H - 8, m.archetype === 'dome' ? 'Elapsed time (0 → 20 s)' : m.archetype === 'relay' ? `Distance (0 → ${Math.round(e.distM)} m)` : 'Normalized ring-down', { 'text-anchor': 'middle', class: 'lbl' });
+
+      document.getElementById('mon-note').innerHTML = `<b>${m.name} (${m.era}):</b> ${m.note}`;
+    }
+
+    [selMon, rT, rRh, rSc, rA].forEach((el) => el.addEventListener('input', render));
+    render();
+  </script>
+</body>
+</html>

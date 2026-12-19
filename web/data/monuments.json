@@ -1,0 +1,149 @@
+{
+  "monuments": [
+    {
+      "alpha_base": 0.035,
+      "archetype": "dome",
+      "era": "1656 CE \u00b7 Adil Shahi",
+      "height_m": 51.0,
+      "id": "gol-gumbaz",
+      "imd_days": 3653,
+      "imd_summer_c": 38.5,
+      "imd_temp_c": 26.4,
+      "imd_winter_c": 14.8,
+      "lat": 16.83,
+      "lon": 75.73,
+      "name": "Gol Gumbaz (Whispering Gallery)",
+      "note": "Internal dome diameter ~37.9 m (gallery ring ~33.2 m). Hard lime-plaster concavity produces 7\u201310 distinct echoes across the 38 m span and hugs faint whispers along the perimeter.",
+      "place": "Vijayapura, Karnataka",
+      "rh_pct": 48.0,
+      "span_m": 37.9,
+      "surface_m2": 6850.0,
+      "volume_m3": 44500.0
+    },
+    {
+      "alpha_base": 0.02,
+      "archetype": "pillar",
+      "era": "15th\u201316th c. CE \u00b7 Vijayanagara",
+      "height_m": 1.62,
+      "id": "vittala-pillars",
+      "imd_days": 3653,
+      "imd_summer_c": 39.7,
+      "imd_temp_c": 27.0,
+      "imd_winter_c": 15.3,
+      "lat": 15.34,
+      "lon": 76.47,
+      "name": "Vittala Temple Musical Pillars",
+      "note": "Slender monolithic granite colonnettes (Saregama pillars) behave as fixed-free/fixed-fixed Euler-Bernoulli beams; silica/feldspar mineral density and diameter tune distinct pitches.",
+      "pillar_E_gpa": 58.0,
+      "pillar_diam_m": 0.145,
+      "pillar_rho_kg_m3": 2720.0,
+      "place": "Hampi, Karnataka",
+      "rh_pct": 45.0,
+      "span_m": 1.62,
+      "surface_m2": 0.0,
+      "volume_m3": 0.0
+    },
+    {
+      "alpha_base": 0.05,
+      "archetype": "relay",
+      "era": "16th c. CE \u00b7 Qutb Shahi",
+      "height_m": 120.0,
+      "id": "golconda-clap",
+      "imd_days": 3653,
+      "imd_summer_c": 40.9,
+      "imd_temp_c": 27.5,
+      "imd_winter_c": 15.0,
+      "lat": 17.38,
+      "lon": 78.4,
+      "name": "Golconda Fort Fateh Darwaza Relay",
+      "note": "Clap under the diamond-vaulted Fateh Darwaza porch (91 m elevation below Bala Hissar); spherical spreading alone drops ~60 dB at 1 km, requiring parabolic focusing + quiet night ambient noise (~30 dB).",
+      "place": "Hyderabad, Telangana",
+      "relay_max_m": 980.0,
+      "rh_pct": 52.0,
+      "span_m": 91.0,
+      "surface_m2": 0.0,
+      "volume_m3": 0.0
+    },
+    {
+      "alpha_base": 0.048,
+      "archetype": "dome",
+      "era": "1010 CE \u00b7 Chola",
+      "height_m": 11.5,
+      "id": "brihadisvara-hall",
+      "imd_days": 3653,
+      "imd_summer_c": 37.7,
+      "imd_temp_c": 29.4,
+      "imd_winter_c": 21.2,
+      "lat": 10.78,
+      "lon": 79.13,
+      "name": "Brihadisvara Maha Mandapa",
+      "note": "Dense Chola granite interior with low surface absorption sustains resonant chanting while humid coastal air slightly increases high-frequency molecular attenuation.",
+      "place": "Thanjavur, Tamil Nadu",
+      "rh_pct": 68.0,
+      "span_m": 18.0,
+      "surface_m2": 2950.0,
+      "volume_m3": 9800.0
+    },
+    {
+      "alpha_base": 0.03,
+      "archetype": "pillar",
+      "era": "12th c. CE \u00b7 Chola",
+      "height_m": 1.15,
+      "id": "airavatesvara-steps",
+      "imd_days": 3653,
+      "imd_summer_c": 37.7,
+      "imd_temp_c": 29.4,
+      "imd_winter_c": 21.2,
+      "lat": 10.95,
+      "lon": 79.36,
+      "name": "Airavatesvara Musical Steps",
+      "note": "Carved granite stair slabs & balusters span varying effective free lengths and thicknesses, shifting bending eigenfrequencies into distinct struck notes.",
+      "pillar_E_gpa": 55.0,
+      "pillar_diam_m": 0.16,
+      "pillar_rho_kg_m3": 2690.0,
+      "place": "Darasuram, Tamil Nadu",
+      "rh_pct": 70.0,
+      "span_m": 1.15,
+      "surface_m2": 0.0,
+      "volume_m3": 0.0
+    }
+  ],
+  "source": "Architectural monograph dimensions + IMD 1\u00b0\u00d71\u00b0 daily tmax/tmin binary archives (2015\u20132024)",
+  "swara_notes": [
+    {
+      "ratio": 1.0,
+      "swara": "Sa",
+      "western": "C"
+    },
+    {
+      "ratio": 1.1225,
+      "swara": "Re",
+      "western": "D"
+    },
+    {
+      "ratio": 1.2599,
+      "swara": "Ga",
+      "western": "E"
+    },
+    {
+      "ratio": 1.3348,
+      "swara": "Ma",
+      "western": "F"
+    },
+    {
+      "ratio": 1.4983,
+      "swara": "Pa",
+      "western": "G"
+    },
+    {
+      "ratio": 1.6818,
+      "swara": "Dha",
+      "western": "A"
+    },
+    {
+      "ratio": 1.8877,
+      "swara": "Ni",
+      "western": "B"
+    }
+  ]
+}

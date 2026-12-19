@@ -1,0 +1,6 @@
+id,name,archetype,imd_temp_c,speed_of_sound_ms,air_abs_db_per_100m,headline_metric,headline_value
+gol-gumbaz,"Gol Gumbaz (Whispering Gallery)",dome,26.4,346.9,1.30,"Eyring RT60","9.2 s"
+vittala-pillars,"Vittala Temple Musical Pillars",pillar,27.0,347.3,1.37,"Granite pitch (2-end)","150 Hz (Re)"
+golconda-clap,"Golconda Fort Fateh Darwaza Relay",relay,27.5,347.6,1.27,"Relay SNR @ target","+9.8 dB"
+brihadisvara-hall,"Brihadisvara Maha Mandapa",dome,29.4,348.7,1.23,"Eyring RT60","6.2 s"
+airavatesvara-steps,"Airavatesvara Musical Steps",pillar,29.4,348.7,1.23,"Granite pitch (2-end)","321 Hz (Ga)"

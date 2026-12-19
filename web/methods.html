@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Methods &amp; Sources · Ancient Indian Acoustic Engineering</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="mast"><div class="in"></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Methodology &amp; Physics Equations</div>
+      <h1>Sabine/Eyring domes, Euler-Bernoulli beams &amp; IMD air</h1>
+      <p class="lede">Combines published architectural dimensions with local 2015–2024 IMD 1°×1° daily temperature archives.</p>
+    </section>
+
+    <div class="panel">
+      <div class="panel-h"><h2>Equations</h2></div>
+      <ul>
+        <li><code>c(T) = 331.3 √(1 + T / 273.15)</code> m/s (ideal gas speed of sound)</li>
+        <li><code>RT₆₀ (Sabine) = 0.161 V / (S·α + 4mV)</code> and <code>RT₆₀ (Eyring) = 0.161 V / (−S·ln(1−α) + 4mV)</code></li>
+        <li><code>f₁ (circular beam) = (1.875² / (2πL²)) · √(E/ρ) · (d/4)</code> × end-fixity multiplier</li>
+        <li><code>L_rx = L_src + G_focus − 20 log₁₀(r) − α_air(T, RH, f)·r</code></li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><h2>Reproduce locally</h2></div>
+      <pre><code>node --test tests/model.test.mjs
+node scripts/results.mjs
+python3 scripts/qa_domain.py</code></pre>
+      <p class="note">Parent project: <a href="https://github.com/sanh2o/retro-engineering">RetroEngineering</a> · License: MIT.</p>
+    </div>
+  </main>
+  <footer><div class="in"></div></footer>
+  <script type="module">
+    import { renderChrome } from './js/kit.js';
+    renderChrome({
+      brandMain: 'Ancient Acoustics',
+      brandSub: 'RetroEngineering',
+      repo: 'https://github.com/sanh2o/ancient-acoustics-physics-india',
+      tabs: [['home', 'index.html', 'Monuments'], ['calc', 'calculator.html', 'Calculator'], ['meth', 'methods.html', 'Methods & sources']],
+      active: 'meth',
+      footerHtml: '<span>IMD 2015–2024 + classical acoustics</span><span>MIT License</span>',
+    });
+  </script>
+</body>
+</html>

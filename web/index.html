@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ancient Indian Acoustic Engineering · Domes &amp; Pillars</title>
+  <meta name="description" content="Five Indian acoustic monuments modeled with Sabine/Eyring reverberation, ISO 9613-1 air absorption using 2015–2024 IMD temperature grids, parabolic clap relays, and Euler-Bernoulli granite pillar tuning.">
+  <meta property="og:title" content="Ancient Indian Acoustic Engineering · Domes &amp; Pillars">
+  <meta property="og:image" content="og-card.png">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="mast"><div class="in"></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Architectural Acoustics · IMD Climatology · RetroEngineering</div>
+      <h1>Why Gol Gumbaz echoes &amp; Hampi granite rings</h1>
+      <p class="lede">From Vijayapura’s 38-metre lime-plaster dome to Hampi’s carved granite colonnettes and Golconda’s Fateh Darwaza clap relay—classical wave physics joined with 10 years of local IMD daily temperatures reveals the real acoustic budgets behind India’s famous monuments.</p>
+    </section>
+
+    <div class="kpis" id="hero-kpis"></div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>Reverberation &amp; granite eigenfrequency comparison</h2>
+        <span class="note">Dome Eyring RT₆₀ (s) vs. tuned granite bending pitch (Hz)</span>
+      </div>
+      <div id="chart-rt"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>Granite pillar pitch vs. column diameter (L = 1.62 m, Hampi basalt/granite)</h2>
+        <span class="note">Double-anchored bending mode (Hz) mapped to Indian Swaras</span>
+      </div>
+      <div id="chart-pillar"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><h2>Monument acoustic ledger</h2><a class="note" href="calculator.html">Open ray-bounce simulator →</a></div>
+      <div class="tw"><table id="tbl-mon"></table></div>
+    </div>
+
+    <div class="callout">
+      <b>Physics over mysticism:</b> Whispering galleries work because concave hard plaster (<code>α ≈ 0.03–0.04</code>) guides sound along short chord hops with almost no spherical spreading loss. Golconda’s clap relay needs both parabolic porch focusing (<code>~18 dB</code>) and quiet night ambient noise (<code>~32 dB</code>)—in noon traffic, spherical spreading (<code>−60 dB</code> at 1 km) drowns it completely.
+    </div>
+  </main>
+  <footer><div class="in"></div></footer>
+  <script type="module">
+    import { COL, fmt, renderChrome, svg, text, scale, hBars, hover, clear } from './js/kit.js';
+    import { evaluateMonument, pillarFundamentalHz, freqToPitch } from './js/model.js';
+
+    renderChrome({
+      brandMain: 'Ancient Acoustics',
+      brandSub: 'RetroEngineering',
+      repo: 'https://github.com/sanh2o/ancient-acoustics-physics-india',
+      tabs: [['home', 'index.html', 'Monuments'], ['calc', 'calculator.html', 'Calculator'], ['meth', 'methods.html', 'Methods & sources']],
+      active: 'home',
+      footerHtml: '<span>Data: Monument geometry + IMD 2015–2024 daily tmax/tmin grids</span><span><a href="methods.html">Methods &amp; sources</a></span>',
+    });
+
+    const data = await (await fetch('./data/monuments.json')).json();
+    const evals = data.monuments.map((m) => ({ m, e: evaluateMonument(m) }));
+    const gg = evals.find((x) => x.m.id === 'gol-gumbaz').e;
+    const vt = evals.find((x) => x.m.id === 'vittala-pillars').e;
+    const gc = evals.find((x) => x.m.id === 'golconda-clap').e;
+
+    document.getElementById('hero-kpis').innerHTML = `
+      <div class="kpi"><span class="k">Gol Gumbaz Eyring RT₆₀</span><b>${fmt.n(gg.rtEyr, 1)} s</b><span class="s">~${gg.distinctEchoes} distinct echoes across 37.9 m</span></div>
+      <div class="kpi"><span class="k">Vittala pillar pitch</span><b>${Math.round(vt.hzArch)} Hz</b><span class="s">≈ ${vt.pitch.note} (${vt.pitch.swara})</span></div>
+      <div class="kpi"><span class="k">Golconda clap range</span><b>${fmt.n(gc.maxAudibleM, 0)} m</b><span class="s">With 18 dB focus @ 32 dB night floor</span></div>
+      <div class="kpi"><span class="k">Mean Deccan sound speed</span><b>${fmt.n(gg.c, 1)} m/s</b><span class="s">From 2015–2024 IMD grid (${fmt.n(evals[0].m.imd_temp_c, 1)}°C)</span></div>
+    `;
+
+    // Bar chart showing Eyring RT60 for domes + scaled visual for relay/pillars
+    const barRows = [
+      ['Gol Gumbaz (37.9 m dome)', gg.rtEyr, COL.terra, `Eyring RT₆₀: ${fmt.n(gg.rtEyr, 1)} s · Sabine: ${fmt.n(gg.rtSab, 1)} s`],
+      ['Brihadisvara Hall (18 m)', evals.find((x) => x.m.id === 'brihadisvara-hall').e.rtEyr, COL.teal, 'Granite Maha Mandapa reverberation'],
+      ['Golconda transit (980 m)', gc.transitSec, COL.indigo, `One-way sound travel time: ${fmt.n(gc.transitSec, 2)} s at ${fmt.n(gc.c, 1)} m/s`],
+    ];
+    hBars(clear(document.getElementById('chart-rt')), barRows, { W: 640, left: 205, unit: (v) => `${fmt.n(v, 1)} s` });
+
+    // Pillar frequency vs diameter curve (Euler-Bernoulli linear scaling)
+    const ph = clear(document.getElementById('chart-pillar'));
+    const W = 660, H = 220, L = 56, R = 24, T = 18, B = 36;
+    const ps = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart' }, ph);
+    const sx = scale(0.08, 0.24, L, W - R);
+    const sy = scale(0, 650, H - B, T);
+    [0, 150, 300, 450, 600].forEach((v) => {
+      svg('line', { x1: L, x2: W - R, y1: sy(v), y2: sy(v), stroke: COL.line }, ps);
+      text(ps, L - 8, sy(v) + 4, `${v} Hz`, { 'text-anchor': 'end', class: 'lbl' });
+    });
+    const pts = [];
+    for (let d = 0.08; d <= 0.2401; d += 0.01) {
+      const hz = pillarFundamentalHz(1.62, d, 58, 2720, 4.2);
+      pts.push([d, hz]);
+    }
+    svg('polyline', { fill: 'none', stroke: COL.ochre, 'stroke-width': 2.5, points: pts.map(([d, hz]) => `${sx(d)},${sy(hz)}`).join(' ') }, ps);
+    [0.09, 0.12, 0.145, 0.18, 0.22].forEach((d) => {
+      const hz = pillarFundamentalHz(1.62, d, 58, 2720, 4.2);
+      const p = freqToPitch(hz);
+      const dot = svg('circle', { cx: sx(d), cy: sy(hz), r: d === 0.145 ? 6 : 4, fill: d === 0.145 ? COL.terra : COL.ochre, stroke: '#fff', 'stroke-width': 1.2 }, ps);
+      text(ps, sx(d), sy(hz) - 10, `${p.swara} (${Math.round(hz)})`, { 'text-anchor': 'middle', class: 'lbl' });
+      text(ps, sx(d), H - 14, `${Math.round(d * 1000)} mm`, { 'text-anchor': 'middle', class: 'lbl' });
+      hover(dot, `<b>d = ${Math.round(d * 1000)} mm</b><br>${Math.round(hz)} Hz · ${p.note} (${p.swara})`);
+    });
+
+    document.getElementById('tbl-mon').innerHTML = `<thead><tr>
+      <th>Monument</th><th>Place &amp; Era</th><th>Physics</th><th class="num">IMD Temp (°C)</th><th class="num">c (m/s)</th><th>Headline</th>
+    </tr></thead><tbody>${evals.map(({ m, e }) => `<tr>
+      <td><a href="calculator.html?m=${m.id}"><b>${m.name}</b></a></td>
+      <td>${m.place}<br><span class="note">${m.era}</span></td>
+      <td>${m.archetype}</td>
+      <td class="num">${fmt.n(m.imd_temp_c, 1)}° <span class="note">(${fmt.n(m.imd_winter_c, 0)}–${fmt.n(m.imd_summer_c, 0)})</span></td>
+      <td class="num">${fmt.n(e.c, 1)}</td>
+      <td><b>${e.headlineVal}</b> <span class="note">${e.headlineLabel}</span></td>
+    </tr>`).join('')}</tbody>`;
+  </script>
+</body>
+</html>
